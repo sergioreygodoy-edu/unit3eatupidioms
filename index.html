@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play the Idiom: Food Edition</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fbeedd;--card:#fffaf2;--ink:#3a2316;--line:#3a2316;--accent:#c4421a;--hot:#f2b134;--muted:#7a5d4b;--btn2:#f0dcc3;--book:#1f8a70}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241811;--card:#33231a;--ink:#faeedf;--line:#faeedf;--accent:#ff8a5c;--hot:#f2b134;--muted:#c9ad96;--btn2:#4a3426;--book:#4fd1ae}}
+:root[data-theme="dark"]{--bg:#241811;--card:#33231a;--ink:#faeedf;--line:#faeedf;--accent:#ff8a5c;--hot:#f2b134;--muted:#c9ad96;--btn2:#4a3426;--book:#4fd1ae}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px 14px}
+main{width:100%;max-width:560px}
+h1{font-family:"Arial Black","Impact",sans-serif;font-size:1.5rem;margin:0 0 4px;letter-spacing:.5px}
+.sub{color:var(--muted);margin:0 0 12px;font-size:.95rem}
+.bar{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
+.dots{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--btn2);border:2px solid var(--line)}
+.dot.book{background:var(--book)}
+.dot.cur{outline:3px solid var(--hot);outline-offset:1px}
+.legend{font-size:.85rem;color:var(--muted);margin-bottom:14px}
+.legend b{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--book);border:2px solid var(--line);vertical-align:-1px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:24px 20px;box-shadow:6px 6px 0 var(--line);min-height:340px;position:relative}
+.card.book{border-color:var(--book);box-shadow:6px 6px 0 var(--book)}
+.badge{display:none;background:var(--book);color:#fff;font-weight:700;font-size:.8rem;border-radius:99px;padding:4px 12px;margin-bottom:6px}
+.card.book .badge{display:inline-block}
+.emoji{font-size:clamp(2.6rem,12vw,4rem);text-align:center;line-height:1.25;margin:6px 0 14px;letter-spacing:.1em}
+.prompt{text-align:center;color:var(--muted);margin:0}
+.answer{display:none;margin-top:6px;border-top:2px dashed var(--muted);padding-top:14px}
+.answer.on{display:block}
+.idiom{font-family:"Arial Black",sans-serif;font-size:1.4rem;margin:0 0 10px;color:var(--accent);text-align:center}
+.lbl{font-weight:700;font-size:.9rem;margin:10px 0 2px}
+.answer p{margin:0;line-height:1.45}
+.ex{font-style:italic;color:var(--muted)}
+.btns{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin-top:20px}
+button{font:inherit;font-weight:700;padding:14px 8px;border-radius:14px;border:3px solid var(--line);background:var(--btn2);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+button.main{background:var(--hot);color:#3a2316}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>🍕 Play the Idiom 🥑</h1>
+<p class="sub">Food edition. Look at the emojis, guess the meaning, then check the answer.</p>
+<div class="bar"><span id="count"></span><span>🏆</span></div>
+<div class="dots" id="dots"></div>
+<div class="legend"><b></b> = idioms from your book (Unit 3)</div>
+<section class="card" id="card" aria-live="polite">
+<span class="badge">📖 From your book</span>
+<div class="emoji" id="emoji"></div>
+<p class="prompt" id="prompt">What does this idiom mean? 🤔</p>
+<div class="answer" id="answer">
+<h2 class="idiom" id="idiom"></h2>
+<div class="lbl">🇬🇧 Meaning</div><p id="en"></p>
+<div class="lbl">🇪🇸 En español</div><p id="es"></p>
+<div class="lbl">✍️ Example</div><p class="ex" id="ex"></p>
+</div>
+</section>
+<div class="btns">
+<button id="back">⬅️ Go back</button>
+<button id="show" class="main">👀 Show answer</button>
+<button id="next">Next ➡️</button>
+</div>
+</main>
+<script>
+// [emojis, idiom, English meaning, Spanish equivalent, example, fromBook]
+const D=[
+["🌶️✨🎉😃","Spice things up","To add interest or excitement.","Darle vidilla / animar las cosas.","He spiced his speech up with some jokes.",1],
+["🛋️🥔📺🎮","A couch potato","A person who sits around and does very little exercise.","Un teleadicto / un sedentario.","All he does is play video games. He's a real couch potato.",1],
+["🍽️💭🤔💡","Food for thought","Something that makes you think seriously.","Algo que da que pensar.","I'm not sure I'll follow your advice, but it's food for thought.",1],
+["🧈🧍‍♂️😊🙏","Butter someone up","To flatter someone so they will do what you want.","Dar coba / hacer la pelota.","You'll have to butter him up if you want his recipe.",1],
+["🧂🤏🗣️🤨","Take it with a pinch of salt","Do not believe something completely; be skeptical.","Tomárselo con pinzas / con cautela.","Take what he says about nutrition with a pinch of salt.",1],
+["🥚🍳🚶‍♂️😬","Walk on eggshells","To be very careful not to upset someone.","Andar con pies de plomo.","We all walk on eggshells when the chef is in the kitchen.",1],
+["😭🥛💦🚫","No use crying over spilt milk","Don't regret something that cannot be changed.","A lo hecho, pecho.","You burnt the cake, but it's no use crying over spilt milk.",1],
+["🍰😎👍1️⃣","A piece of cake","Something very easy to do.","Pan comido.","The vocabulary test was a piece of cake.",0],
+["🫘🤫🗣️😱","Spill the beans","To reveal a secret by accident.","Soltar la sopa / irse de la lengua.","Who spilled the beans about the surprise party?",0],
+["🥒😎🧊🧘","Cool as a cucumber","Very calm, even in a stressful situation.","Tranquilo, sin perder la calma.","She was cool as a cucumber during the exam.",0],
+["🥜📦📝⚡","In a nutshell","Briefly; in a few words.","En pocas palabras / en resumen.","In a nutshell, the story is about friendship.",0],
+["🥓🏠💼💰","Bring home the bacon","To earn the money that supports your family.","Ganarse el pan / traer el pan a casa.","My mom brings home the bacon in our house.",0],
+["☕🙅‍♀️👎🤷","Not my cup of tea","Something you don't particularly like.","No es santo de mi devoción / no es lo mío.","Horror movies are not my cup of tea.",0],
+["🧀👔👑🏢","The big cheese","An important, powerful person.","El pez gordo.","The big cheese of the company is visiting today.",0],
+["🍌🤪🙌🎢","Go bananas","To become crazy, very excited or very angry.","Volverse loco / ponerse como loco.","The fans went bananas when the band appeared.",0],
+["🥒😰🆘🧩","In a pickle","In a difficult situation.","En un apuro / en un aprieto.","I'm in a pickle: I lost my homework.",0],
+["🥞🔥🏃‍♂️💸","Sell like hotcakes","To sell very quickly and in large quantities.","Venderse como rosquillas / como pan caliente.","The new snacks are selling like hotcakes.",0],
+["🍔😮🦷😵","Bite off more than you can chew","To try to do more than you can handle.","El que mucho abarca poco aprieta.","Three jobs and school? You've bitten off more than you can chew.",0],
+["🍒🎂⬆️✨","The cherry on top","The final touch that makes something perfect.","La guinda del pastel.","Winning a prize was the cherry on top.",0],
+["🌾🥇✨👑","The cream of the crop","The very best of a group.","La flor y nata.","These students are the cream of the crop.",0]
+];
+let i=0;const $=id=>document.getElementById(id);
+D.forEach((d,k)=>{const s=document.createElement("span");s.className="dot"+(d[5]?" book":"");s.id="d"+k;$("dots").appendChild(s)});
+function render(){const d=D[i];$("emoji").textContent=d[0];$("idiom").textContent=d[1];$("en").textContent=d[2];$("es").textContent=d[3];$("ex").textContent="“"+d[4]+"”";
+$("card").classList.toggle("book",!!d[5]);
+$("answer").classList.remove("on");$("prompt").style.display="block";$("show").textContent="👀 Show answer";
+$("count").textContent="Idiom "+(i+1)+" of "+D.length;
+D.forEach((_,k)=>$("d"+k).classList.toggle("cur",k===i));
+$("back").disabled=i===0;$("next").disabled=i===D.length-1}
+$("show").onclick=()=>{const a=$("answer");const on=a.classList.toggle("on");$("prompt").style.display=on?"none":"block";$("show").textContent=on?"🙈 Hide answer":"👀 Show answer"};
+$("next").onclick=()=>{if(i<D.length-1){i++;render()}};
+$("back").onclick=()=>{if(i>0){i--;render()}};
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")$("next").click();if(e.key==="ArrowLeft")$("back").click();if(e.key===" "&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();$("show").click()}});
+render();
+</script>
+</body>
+</html>
